@@ -5,6 +5,7 @@ import { DEFAULT_ITEM_PACKAGE, FALLBACK_SHIPPING_SERVICE_ID } from '../config/sh
 import type { ServerEnv } from '../env.js';
 import { AppError } from '../errors.js';
 import type { Logger } from '../logger.js';
+import { sendOrderEmail } from '../notifications/orderEmails.js';
 import {
   createMelhorEnvioLabelClient,
   type MeCartInput,
@@ -43,6 +44,8 @@ export interface LabelDeps {
   sender: SenderConfig;
   fromCep: string;
   log?: Logger;
+  /** Avisa o cliente quando o pedido vira enviado/entregue (e-mail; opcional). */
+  notify?: (orderId: string, kind: 'shipped' | 'delivered') => Promise<unknown>;
 }
 
 interface OrderItemRow {
@@ -98,6 +101,7 @@ export function createLabelDeps(env: ServerEnv, supabase: SupabaseClient, log?: 
 
   return {
     supabase,
+    notify: (orderId, kind) => sendOrderEmail({ env, supabase, log }, orderId, kind),
     sender,
     fromCep: env.MELHORENVIO_FROM_CEP as string,
     log,
@@ -364,7 +368,7 @@ export async function generateLabel(deps: LabelDeps, orderId: string): Promise<L
 
 /** Atualiza rastreio e status de um pedido com etiqueta. */
 export async function refreshTracking(
-  deps: Pick<LabelDeps, 'supabase' | 'me' | 'log'>,
+  deps: Pick<LabelDeps, 'supabase' | 'me' | 'log' | 'notify'>,
   orderId: string,
 ): Promise<{ trackingCode: string | null; status: string }> {
   const order = await loadOrder(deps.supabase, orderId);
@@ -374,11 +378,14 @@ export async function refreshTracking(
   const shipment = await deps.me.tracking(order.me_order_id);
   const update = trackingUpdate(order, shipment);
   const status = await saveTracking(deps.supabase, order, update);
+  if (status !== order.status && (status === 'shipped' || status === 'delivered')) {
+    await deps.notify?.(orderId, status);
+  }
   return { trackingCode: update.tracking_code ?? order.tracking_code, status };
 }
 
 /** Sincronização diária (cron): pedidos com etiqueta ainda em processamento ou enviados. */
-export async function syncTrackings(deps: Pick<LabelDeps, 'supabase' | 'me' | 'log'>): Promise<number> {
+export async function syncTrackings(deps: Pick<LabelDeps, 'supabase' | 'me' | 'log' | 'notify'>): Promise<number> {
   const { data, error } = await deps.supabase
     .from('orders')
     .select('id')

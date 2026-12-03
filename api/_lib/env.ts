@@ -27,6 +27,9 @@ const baseSchema = z.object({
   MELHORENVIO_SENDER: nonEmpty.optional(),
   // Mercado Livre (opcional): app criado em developers.mercadolivre.com.br.
   ML_CLIENT_ID: nonEmpty.optional(),
+  // E-mails de pedido pelo Resend (opcional). EMAIL_FROM ex.: "Vitta Basics <pedidos@seu-dominio>".
+  RESEND_API_KEY: nonEmpty.optional(),
+  EMAIL_FROM: nonEmpty.optional(),
   ML_CLIENT_SECRET: nonEmpty.optional(),
   /** Exatamente a URL de redirect cadastrada no app (ex.: https://loja/api/ml/callback). */
   ML_REDIRECT_URI: z.string().url().optional(),

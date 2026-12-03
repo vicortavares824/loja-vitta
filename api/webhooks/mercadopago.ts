@@ -1,4 +1,6 @@
+import { waitUntil } from '@vercel/functions';
 import { AppError, isAppError } from '../_lib/errors.js';
+import { sendOrderEmail } from '../_lib/notifications/orderEmails.js';
 import { route } from '../_lib/http.js';
 import { decidePaymentTransition, type OrderStatus } from '../_lib/orders/stateMachine.js';
 import {
@@ -101,6 +103,9 @@ export default route({
           p_paid: payment.paidCents / 100,
         });
         if (error) throw transient('confirm_order_payment', error);
+        if (data === 'confirmed') {
+          waitUntil(sendOrderEmail({ env, supabase, log }, orderId, 'paid'));
+        }
         if (data === 'late_payment') log.warn('webhook.late_payment', { orderId, paymentId: payment.id });
         else if (data === 'amount_mismatch') {
           log.warn('webhook.amount_mismatch', { orderId, orderTotalCents, paidCents: payment.paidCents });

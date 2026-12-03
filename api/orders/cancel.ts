@@ -1,6 +1,7 @@
 import { waitUntil } from '@vercel/functions';
 import { authenticate } from '../_lib/auth.js';
 import { syncAfterSiteChange } from '../_lib/marketplaces/mercadoLivreService.js';
+import { sendOrderEmail } from '../_lib/notifications/orderEmails.js';
 import { route } from '../_lib/http.js';
 import { cancelOrder } from '../_lib/orders/cancelOrder.js';
 import { createMercadoPagoClient } from '../_lib/payments/mercadoPago.js';
@@ -31,6 +32,7 @@ export default route({
     const result = await cancelOrder({ supabase, mp, log }, { userId: user.id, orderId });
     log.info('order.cancelled_by_customer', { orderId, refunded: result.refunded });
 
+    waitUntil(sendOrderEmail({ env, supabase, log }, orderId, 'cancelled'));
     // Estoque voltou: replica nos anúncios do Mercado Livre, fora do caminho crítico.
     waitUntil(
       Promise.resolve(supabase.from('order_items').select('product_id').eq('order_id', orderId)).then(({ data }) =>
