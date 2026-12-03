@@ -7,7 +7,16 @@ import type { Order } from '../types/ecommerce';
 const STORE = 'VITTA BASICS';
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-const PAYMENT_LABEL: Record<string, string> = { pix: 'Pix', card: 'Cartão de crédito', cash: 'Dinheiro' };
+/** Endereço gravado nos pedidos do PDV (create_pos_sale); o recibo omite o frete. */
+export const POS_SHIPPING_ADDRESS = 'Venda presencial';
+
+const PAYMENT_LABEL: Record<string, string> = {
+  pix: 'Pix',
+  card: 'Cartão de crédito',
+  cash: 'Dinheiro',
+  pix_pos: 'Pix na maquininha',
+  card_pos: 'Cartão na maquininha',
+};
 const STATUS_LABEL: Record<string, string> = {
   pending: 'Aguardando pagamento',
   pending_payment: 'Aguardando pagamento',
@@ -41,6 +50,7 @@ export function buildReceiptHtml(order: Order): string {
       )}</td></tr>`,
     )
     .join('');
+  const isPos = order.shippingAddress === POS_SHIPPING_ADDRESS;
   const line = (label: string, value: string) => `<tr><td colspan="3">${label}</td><td class="n">${value}</td></tr>`;
 
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -62,7 +72,7 @@ section{margin-top:16px}h2{font-size:12px;letter-spacing:.1em;text-transform:upp
 <tbody>${rows}</tbody><tfoot>
 ${line('Subtotal', brl(subtotal))}
 ${discount > 0 ? line(`Desconto${order.couponUsed ? ` (${escapeHtml(order.couponUsed)})` : ''}`, `- ${brl(discount)}`) : ''}
-${line(`Frete${order.shippingServiceName ? ` (${escapeHtml(order.shippingServiceName)})` : ''}`, shipping > 0 ? brl(shipping) : 'Grátis')}
+${isPos ? '' : line(`Frete${order.shippingServiceName ? ` (${escapeHtml(order.shippingServiceName)})` : ''}`, shipping > 0 ? brl(shipping) : 'Grátis')}
 <tr class="total"><td colspan="3">Total</td><td class="n">${brl(Number(order.totalAmount))}</td></tr>
 </tfoot></table>
 <section><h2>Pagamento</h2>${escapeHtml(PAYMENT_LABEL[order.paymentMethod] ?? order.paymentMethod)} · ${escapeHtml(

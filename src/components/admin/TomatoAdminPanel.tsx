@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   BarChart3, Package, ShoppingCart, Terminal, Plus, Edit2, Trash2, 
   RefreshCw, X, Save, ArrowUpRight, ShieldCheck,
-  Upload, Loader2, Warehouse, FolderTree, Check, Code2, FileCode, Store, Star, Settings, History
+  Upload, Loader2, Warehouse, FolderTree, Check, Code2, FileCode, Store, Star, Settings, History, ScanBarcode
 } from 'lucide-react';
 import type { Product, Category, Order } from '../../types/ecommerce';
 import type { InventoryItem } from '../../types/inventory';
@@ -19,6 +19,7 @@ import { MercadoLivrePanel } from './MercadoLivrePanel';
 import { ReviewsModerationPanel } from './ReviewsModerationPanel';
 import { StoreSettingsPanel } from './StoreSettingsPanel';
 import { ActivityLogPanel } from './ActivityLogPanel';
+import { PosPanel } from './PosPanel';
 import { openReceipt } from '../../services/receipt';
 
 export const DEFAULT_IMPORT_JSON = JSON.stringify([
@@ -104,7 +105,7 @@ export const TomatoAdminPanel: React.FC = () => {
   const { formatPrice, showToast } = useCart();
   // Volta do OAuth do Mercado Livre (?ml=...) abre direto a aba da integração.
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'products' | 'categories' | 'inventory' | 'orders' | 'reviews' | 'settings' | 'activity' | 'mercadolivre' | 'api'
+    'dashboard' | 'pos' | 'products' | 'categories' | 'inventory' | 'orders' | 'reviews' | 'settings' | 'activity' | 'mercadolivre' | 'api'
   >(() => (new URLSearchParams(window.location.search).has('ml') ? 'mercadolivre' : 'dashboard'));
   
   // Data States
@@ -437,6 +438,7 @@ export const TomatoAdminPanel: React.FC = () => {
         <div role="tablist" aria-label="Seções do painel" className="scrollbar-none -mt-4 flex items-center gap-6 overflow-x-auto border-b border-line">
           {[
             { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+            { id: 'pos', label: 'PDV', icon: ScanBarcode },
             { id: 'products', label: `Produtos (${products.length})`, icon: Package },
             { id: 'categories', label: `Categorias (${categories.length})`, icon: FolderTree },
             { id: 'inventory', label: 'Inventário', icon: Warehouse },
@@ -784,6 +786,8 @@ export const TomatoAdminPanel: React.FC = () => {
         {activeTab === 'settings' && <StoreSettingsPanel showToast={showToast} />}
 
         {activeTab === 'activity' && <ActivityLogPanel />}
+
+        {activeTab === 'pos' && <PosPanel products={products} showToast={showToast} onSaleComplete={loadAllData} />}
 
         {activeTab === 'mercadolivre' && <MercadoLivrePanel products={products} showToast={showToast} />}
 
