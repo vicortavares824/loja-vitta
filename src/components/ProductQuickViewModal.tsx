@@ -3,6 +3,7 @@ import { Heart, Minus, Plus } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import type { Product, ProductColor } from "../types/ecommerce";
 import { Sheet } from "./ui/Sheet";
+import { ProductReviews } from "./reviews/ProductReviews";
 
 const FALLBACK_COLOR: ProductColor = { name: "Padrão", hex: "#f2f0eb" };
 const MAX_QTY_FALLBACK = 99;
@@ -26,10 +27,13 @@ export function ProductQuickViewModal() {
       widthClassName="md:max-w-5xl"
     >
       {quickViewProduct && (
-        <QuickViewContent
-          key={quickViewProduct.id}
-          product={quickViewProduct}
-        />
+        <>
+          <QuickViewContent
+            key={quickViewProduct.id}
+            product={quickViewProduct}
+          />
+          <ProductReviews key={`reviews-${quickViewProduct.id}`} product={quickViewProduct} />
+        </>
       )}
     </Sheet>
   );
