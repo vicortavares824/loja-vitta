@@ -23,13 +23,14 @@ import { cepDigits, useShippingQuote } from '../hooks/useShippingQuote';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { EASE_OUT } from './home/motionTokens';
 import { newUuid } from '../services/uuid';
+import { DEFAULT_FREE_SHIPPING_CENTS, settingsService } from '../services/settingsService';
 
 import * as customerService from '../services/customerService';
 import type { CustomerAddress } from '../types/customer';
 
 const OTHER_ADDRESS = '__other__';
-/** Espelha FREE_SHIPPING_THRESHOLD_CENTS em api/_lib/config/shipping.ts. */
-const FREE_SHIPPING_THRESHOLD = 1500;
+/** Frete grátis vem das configurações da loja (admin); este é só o valor inicial. */
+const DEFAULT_FREE_SHIPPING_THRESHOLD = DEFAULT_FREE_SHIPPING_CENTS / 100;
 
 type Step = 'bag' | 'checkout';
 
@@ -58,6 +59,20 @@ export function CartDrawer({ onNavigate }: CartDrawerProps) {
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<string | undefined>(undefined);
   const [shippingCep, setShippingCep] = useState('');
+  // Frete grátis a partir de (R$), definido no admin; null = desligado.
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState<number | null>(DEFAULT_FREE_SHIPPING_THRESHOLD);
+  useEffect(() => {
+    let active = true;
+    settingsService
+      .getFreeShippingThresholdCents()
+      .then(cents => {
+        if (active) setFreeShippingThreshold(cents === null ? null : cents / 100);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const mpPublicKey = (import.meta.env.VITE_MERCADOPAGO_PUBLIC_KEY as string | undefined) || '';
   const cardEnabled = mpPublicKey.length > 0;
@@ -185,8 +200,10 @@ export function CartDrawer({ onNavigate }: CartDrawerProps) {
     setStep('bag');
   };
 
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const freeShippingProgress = Math.min(1, subtotal / FREE_SHIPPING_THRESHOLD);
+  const remainingForFreeShipping =
+    freeShippingThreshold === null ? 0 : Math.max(0, freeShippingThreshold - subtotal);
+  const freeShippingProgress =
+    freeShippingThreshold === null || freeShippingThreshold === 0 ? 1 : Math.min(1, subtotal / freeShippingThreshold);
 
   // O hook refaz a cotacao com o cupom; cupom invalido volta como erro e e descartado.
   const handleApplyCoupon = () => {
@@ -345,11 +362,13 @@ export function CartDrawer({ onNavigate }: CartDrawerProps) {
                 </div>
               ) : (
                 <>
-                  <FreeShippingMeter
-                    remaining={remainingForFreeShipping}
-                    progress={freeShippingProgress}
-                    formatPrice={formatPrice}
-                  />
+                  {freeShippingThreshold !== null && (
+                    <FreeShippingMeter
+                      remaining={remainingForFreeShipping}
+                      progress={freeShippingProgress}
+                      formatPrice={formatPrice}
+                    />
+                  )}
                   <ul className="border-t border-line">
                     <AnimatePresence initial={false}>
                       {cart.map((item) => (

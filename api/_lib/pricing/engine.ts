@@ -21,6 +21,8 @@ export interface PricingInput {
   /** Preço da opção de frete escolhida, em centavos (0 quando ainda não há CEP). */
   shippingBaseCents: number;
   rules?: ReadonlyArray<CouponRule>;
+  /** Frete grátis a partir deste subtotal; null desliga. Padrão: config/shipping.ts. */
+  freeShippingThresholdCents?: number | null;
   /** Instante de referência para validade do cupom. Padrão: agora. */
   now?: Date;
 }
@@ -93,8 +95,10 @@ export function calculatePricing(input: PricingInput): PricingBreakdown {
     couponCode = rule.code;
   }
 
+  const threshold =
+    input.freeShippingThresholdCents === undefined ? FREE_SHIPPING_THRESHOLD_CENTS : input.freeShippingThresholdCents;
   const shippingCents =
-    freeShippingCoupon || subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS
+    freeShippingCoupon || (threshold !== null && subtotalCents >= threshold)
       ? 0
       : Math.max(0, Math.round(input.shippingBaseCents));
   const totalCents = subtotalCents - discountCents + shippingCents;

@@ -14,6 +14,7 @@ import type { AuthenticatedUser } from '../auth.js';
 import type { Logger } from '../logger.js';
 import type { MercadoPagoClient } from '../payments/mercadoPago.js';
 import { type CatalogProduct, calculatePricing, normalizeCouponCode } from '../pricing/engine.js';
+import { loadPricingConfig } from '../pricing/pricingConfig.js';
 import { selectShippingOption, type ShippingQuoter } from '../shipping/shippingService.js';
 import { releaseOrderStock, reserveAndCreateOrder } from '../stock/stockService.js';
 
@@ -477,7 +478,10 @@ export async function createCheckout(deps: CheckoutDeps, input: CheckoutInput): 
   // Com serviceId definido, nunca é null: opção ausente lança SHIPPING_OPTION_UNAVAILABLE.
   const shipping = selectShippingOption(shippingOptions, request.shippingServiceId) as ShippingOption;
   const now = (deps.now ?? (() => new Date()))();
+  const pricingConfig = await loadPricingConfig(deps.supabase, deps.log);
   const pricing = calculatePricing({
+    rules: pricingConfig.rules,
+    freeShippingThresholdCents: pricingConfig.freeShippingThresholdCents,
     items: request.items,
     catalog,
     ...(request.couponCode !== undefined ? { couponCode: request.couponCode } : {}),

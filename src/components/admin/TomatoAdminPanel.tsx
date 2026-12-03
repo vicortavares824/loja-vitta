@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   BarChart3, Package, ShoppingCart, Terminal, Plus, Edit2, Trash2, 
   RefreshCw, X, Save, ArrowUpRight, ShieldCheck,
-  Upload, Loader2, Warehouse, FolderTree, Check, Code2, FileCode, Store, Star
+  Upload, Loader2, Warehouse, FolderTree, Check, Code2, FileCode, Store, Star, Settings
 } from 'lucide-react';
 import type { Product, Category, Order } from '../../types/ecommerce';
 import type { InventoryItem } from '../../types/inventory';
@@ -17,6 +17,7 @@ import { OrderTrackingField } from './OrderTrackingField';
 import { ShippingLabelActions } from './ShippingLabelActions';
 import { MercadoLivrePanel } from './MercadoLivrePanel';
 import { ReviewsModerationPanel } from './ReviewsModerationPanel';
+import { StoreSettingsPanel } from './StoreSettingsPanel';
 
 export const DEFAULT_IMPORT_JSON = JSON.stringify([
   {
@@ -101,7 +102,7 @@ export const TomatoAdminPanel: React.FC = () => {
   const { formatPrice, showToast } = useCart();
   // Volta do OAuth do Mercado Livre (?ml=...) abre direto a aba da integração.
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'products' | 'categories' | 'inventory' | 'orders' | 'reviews' | 'mercadolivre' | 'api'
+    'dashboard' | 'products' | 'categories' | 'inventory' | 'orders' | 'reviews' | 'settings' | 'mercadolivre' | 'api'
   >(() => (new URLSearchParams(window.location.search).has('ml') ? 'mercadolivre' : 'dashboard'));
   
   // Data States
@@ -439,6 +440,7 @@ export const TomatoAdminPanel: React.FC = () => {
             { id: 'inventory', label: 'Inventário', icon: Warehouse },
             { id: 'orders', label: `Pedidos (${orders.length})`, icon: ShoppingCart },
             { id: 'reviews', label: 'Avaliações', icon: Star },
+            { id: 'settings', label: 'Configurações', icon: Settings },
             { id: 'mercadolivre', label: 'Mercado Livre', icon: Store },
             { id: 'api', label: 'Console REST API', icon: Terminal },
           ].map(tab => {
@@ -768,6 +770,8 @@ export const TomatoAdminPanel: React.FC = () => {
 
         {/* TAB 6: REST API LIVE CONSOLE */}
         {activeTab === 'reviews' && <ReviewsModerationPanel showToast={showToast} />}
+
+        {activeTab === 'settings' && <StoreSettingsPanel showToast={showToast} />}
 
         {activeTab === 'mercadolivre' && <MercadoLivrePanel products={products} showToast={showToast} />}
 

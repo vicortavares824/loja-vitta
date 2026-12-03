@@ -3,6 +3,7 @@ import { authenticate } from './_lib/auth.js';
 import { route } from './_lib/http.js';
 import { hasPriorOrder, loadCatalog } from './_lib/orders/orderService.js';
 import { calculatePricing } from './_lib/pricing/engine.js';
+import { loadPricingConfig } from './_lib/pricing/pricingConfig.js';
 import { RATE_LIMITS } from './_lib/rateLimit.js';
 import { parseBody, quoteSchema } from './_lib/schemas.js';
 import { createShippingQuoter, selectShippingOption } from './_lib/shipping/shippingService.js';
@@ -34,7 +35,10 @@ export default route({
       : [];
     const selected = selectShippingOption(quoted, body.shippingServiceId);
 
+    const pricingConfig = await loadPricingConfig(supabase);
     const pricing = calculatePricing({
+      rules: pricingConfig.rules,
+      freeShippingThresholdCents: pricingConfig.freeShippingThresholdCents,
       items: body.items,
       catalog,
       couponCode: body.couponCode,
