@@ -5,9 +5,11 @@ import './index.css';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { observability } from './services/observability';
 import { inventoryService } from './services/inventoryService';
+import { registerServiceWorker } from './pwa/registerServiceWorker';
 
 // Inicializar camada de telemetria unificada (Sentry, OTel, Datadog, NewRelic)
 observability.init();
+registerServiceWorker();
 
 // Expor utilitários de inventário no console DevTools (window)
 if (typeof window !== 'undefined') {
