@@ -19,6 +19,7 @@ import { MercadoLivrePanel } from './MercadoLivrePanel';
 import { ReviewsModerationPanel } from './ReviewsModerationPanel';
 import { StoreSettingsPanel } from './StoreSettingsPanel';
 import { ActivityLogPanel } from './ActivityLogPanel';
+import { openReceipt } from '../../services/receipt';
 
 export const DEFAULT_IMPORT_JSON = JSON.stringify([
   {
@@ -728,6 +729,13 @@ export const TomatoAdminPanel: React.FC = () => {
                         <div className="text-mute pt-2">Método de Pagamento:</div>
                         <div className="text-paper font-medium">{order.paymentMethod}</div>
                         <div className="pt-2 space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => openReceipt(order)}
+                            className="min-h-[36px] px-3 rounded-[2px] border border-line-strong text-paper font-bold uppercase tracking-wider"
+                          >
+                            Recibo
+                          </button>
                           <ShippingLabelActions
                             order={order}
                             onDone={(message, type, reload) => {

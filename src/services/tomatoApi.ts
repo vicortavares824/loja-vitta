@@ -153,7 +153,11 @@ export const tomatoApi = {
       shippingAddress: o.shippingAddress,
       shippingServiceName: o.shipping_service_name ?? null,
       trackingCode: o.tracking_code ?? null,
-      labelUrl: o.label_url ?? null
+      labelUrl: o.label_url ?? null,
+      subtotalAmount: o.subtotalAmount === null || o.subtotalAmount === undefined ? null : Number(o.subtotalAmount),
+      discountAmount: o.discountAmount === null || o.discountAmount === undefined ? null : Number(o.discountAmount),
+      shippingAmount: o.shippingAmount === null || o.shippingAmount === undefined ? null : Number(o.shippingAmount),
+      couponUsed: o.couponUsed ?? null
     })) as Order[];
   },
 
@@ -181,7 +185,11 @@ export const tomatoApi = {
       shippingAddress: o.shippingAddress,
       shippingServiceName: o.shipping_service_name ?? null,
       trackingCode: o.tracking_code ?? null,
-      labelUrl: o.label_url ?? null
+      labelUrl: o.label_url ?? null,
+      subtotalAmount: o.subtotalAmount === null || o.subtotalAmount === undefined ? null : Number(o.subtotalAmount),
+      discountAmount: o.discountAmount === null || o.discountAmount === undefined ? null : Number(o.discountAmount),
+      shippingAmount: o.shippingAmount === null || o.shippingAmount === undefined ? null : Number(o.shippingAmount),
+      couponUsed: o.couponUsed ?? null
     })) as Order[];
   },
 

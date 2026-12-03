@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { openReceipt } from '../../services/receipt';
 import { ArrowUpRight, Check, Loader2, LogOut, Pencil, X } from 'lucide-react';
 import type { Order } from '../../types/ecommerce';
 import { useAuth } from '../../context/AuthContext';
@@ -346,6 +347,14 @@ function OrderRow({ order, formatPrice, onCancelled, onError }: OrderRowProps) {
 
       <div className="space-y-3 lg:col-span-7">
         <OrderJourney order={order} />
+
+        <button
+          type="button"
+          onClick={() => openReceipt(order)}
+          className="min-h-[44px] px-2 text-[11px] font-bold uppercase tracking-widest text-paper-2 underline underline-offset-4 hover:text-paper"
+        >
+          Ver recibo
+        </button>
 
         {(order.shippingServiceName || order.trackingCode) && (
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">

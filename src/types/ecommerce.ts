@@ -70,6 +70,10 @@ export interface Order {
   trackingCode?: string | null;
   /** PDF da etiqueta gerada pela loja no Melhor Envio. */
   labelUrl?: string | null;
+  subtotalAmount?: number | null;
+  discountAmount?: number | null;
+  shippingAmount?: number | null;
+  couponUsed?: string | null;
 }
 
 export interface TomatoApiResponse<T> {
