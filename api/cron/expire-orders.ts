@@ -4,6 +4,7 @@ import { route } from '../_lib/http.js';
 import { expireStaleOrders } from '../_lib/orders/expire.js';
 import { createMercadoPagoClient } from '../_lib/payments/mercadoPago.js';
 import { createLabelDeps, syncTrackings } from '../_lib/shipping/labelService.js';
+import { createMlDeps, syncProducts } from '../_lib/marketplaces/mercadoLivreService.js';
 import { createAdminClient } from '../_lib/supabase.js';
 
 function sha256(value: string): Buffer {
@@ -45,6 +46,16 @@ export default route({
       }
     }
 
-    return { status: 200, body: { expired, confirmed, trackingsSynced } };
+    // Estoque diário no Mercado Livre: cobre expirações de Pix e ajustes feitos no admin.
+    let mlListingsSynced = 0;
+    if (env.ML_CLIENT_ID && env.ML_CLIENT_SECRET && env.ML_REDIRECT_URI) {
+      try {
+        mlListingsSynced = await syncProducts(createMlDeps(env, supabase, log));
+      } catch (err) {
+        log.warn('cron.ml_sync_failed', { error: err });
+      }
+    }
+
+    return { status: 200, body: { expired, confirmed, trackingsSynced, mlListingsSynced } };
   },
 });

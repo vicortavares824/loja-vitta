@@ -15,6 +15,7 @@ import type {
 } from '../types/checkout';
 import type { Order } from '../types/ecommerce';
 import { supabase } from '../config/supabase';
+import type { MlAdminRequest, MlStatusView } from '../types/mercadolivre';
 
 type ServiceErrorCode = CheckoutErrorCode | 'NETWORK_ERROR';
 
@@ -39,6 +40,10 @@ export const CHECKOUT_ERROR_MESSAGES_PT: Record<ServiceErrorCode, string> = {
   LABEL_DATA_MISSING: 'Faltam dados para gerar a etiqueta.',
   SHIPPING_LABEL_ERROR: 'O Melhor Envio recusou ou não respondeu. Confira o saldo e tente novamente.',
   LABEL_IN_PROGRESS: 'A etiqueta deste pedido já está sendo gerada. Aguarde e atualize a página.',
+  ML_NOT_CONFIGURED: 'A integração com o Mercado Livre não está configurada (variáveis ML_* na Vercel).',
+  ML_NOT_CONNECTED: 'Conecte a conta do Mercado Livre primeiro.',
+  ML_API_ERROR: 'O Mercado Livre recusou ou não respondeu. Tente novamente.',
+  ML_ITEM_NOT_OWNED: 'Este anúncio não pertence à conta do Mercado Livre conectada.',
   RATE_LIMITED: 'Muitas tentativas. Aguarde um momento e tente novamente.',
   TOO_MANY_PENDING_ORDERS: 'Você já tem pedidos aguardando pagamento. Conclua ou aguarde a expiração deles.',
   SERVER_MISCONFIGURED: 'Serviço temporariamente indisponível. Tente novamente mais tarde.',
@@ -122,6 +127,11 @@ export const checkoutService = {
   /** Admin: gera a etiqueta no Melhor Envio (generate) ou sincroniza o rastreio (refresh). */
   async shippingLabel(orderId: string, action: 'generate' | 'refresh'): Promise<ShippingLabelResponse> {
     return post<ShippingLabelResponse>('/api/admin/shipping-label', { orderId, action });
+  },
+
+  /** Admin: integração com o Mercado Livre (status, conectar, vincular, desvincular, sincronizar). */
+  async mercadoLivre(body: MlAdminRequest): Promise<MlStatusView | { url: string }> {
+    return post<MlStatusView | { url: string }>('/api/admin/mercadolivre', body);
   },
 
   /** Cancela o próprio pedido (até antes do envio). Pedido pago é estornado no servidor. */

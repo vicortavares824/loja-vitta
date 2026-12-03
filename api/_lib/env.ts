@@ -25,6 +25,11 @@ const baseSchema = z.object({
   MELHORENVIO_USER_AGENT: nonEmpty.optional(),
   /** Remetente das etiquetas, em JSON (validado em shipping/labelService.ts). */
   MELHORENVIO_SENDER: nonEmpty.optional(),
+  // Mercado Livre (opcional): app criado em developers.mercadolivre.com.br.
+  ML_CLIENT_ID: nonEmpty.optional(),
+  ML_CLIENT_SECRET: nonEmpty.optional(),
+  /** Exatamente a URL de redirect cadastrada no app (ex.: https://loja/api/ml/callback). */
+  ML_REDIRECT_URI: z.string().url().optional(),
 });
 
 const cronSchema = baseSchema.extend({ CRON_SECRET: nonEmpty });

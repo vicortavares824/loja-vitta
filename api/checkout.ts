@@ -6,6 +6,7 @@ import { expireStaleOrders } from './_lib/orders/expire.js';
 import { createMercadoPagoClient } from './_lib/payments/mercadoPago.js';
 import { checkoutSchema, parseBody, parseIdempotencyKey } from './_lib/schemas.js';
 import { createShippingQuoter } from './_lib/shipping/shippingService.js';
+import { syncAfterSiteChange } from './_lib/marketplaces/mercadoLivreService.js';
 import { createAdminClient } from './_lib/supabase.js';
 
 /** Limite de pedidos vencidos liberados por requisição (expiração preguiçosa). */
@@ -50,6 +51,11 @@ export default route({
       },
       { user, idempotencyKey, request },
     );
+
+    // Pedido novo reservou estoque: replica nos anúncios do Mercado Livre, fora do caminho crítico.
+    if (result.status === 201) {
+      waitUntil(syncAfterSiteChange(env, supabase, request.items.map(i => i.productId), log));
+    }
 
     return { status: result.status, body: result.body };
   },

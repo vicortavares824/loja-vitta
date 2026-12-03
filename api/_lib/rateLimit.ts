@@ -6,6 +6,7 @@ export const RATE_LIMITS = {
   quotePerUser: { max: 30, windowMs: 60_000 },
   cancelPerUser: { max: 5, windowMs: 60_000 },
   labelPerUser: { max: 20, windowMs: 60_000 },
+  mlAdminPerUser: { max: 30, windowMs: 60_000 },
   perIp: { max: 60, windowMs: 60_000 },
 } as const;
 

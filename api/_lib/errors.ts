@@ -56,6 +56,19 @@ export const ERROR_CATALOG: Readonly<Record<CheckoutErrorCode, ErrorCatalogEntry
     status: 409,
     message: 'A etiqueta deste pedido já está sendo gerada. Aguarde e atualize a página.',
   },
+  ML_NOT_CONFIGURED: {
+    status: 503,
+    message: 'A integração com o Mercado Livre não está configurada.',
+  },
+  ML_NOT_CONNECTED: { status: 409, message: 'Conecte a conta do Mercado Livre primeiro.' },
+  ML_API_ERROR: {
+    status: 502,
+    message: 'O Mercado Livre recusou ou não respondeu. Tente novamente.',
+  },
+  ML_ITEM_NOT_OWNED: {
+    status: 422,
+    message: 'Este anúncio não pertence à conta do Mercado Livre conectada.',
+  },
   SERVER_MISCONFIGURED: { status: 500, message: 'Erro interno do servidor.' },
   INTERNAL_ERROR: { status: 500, message: 'Erro interno do servidor.' },
 };
