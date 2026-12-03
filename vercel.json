@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/feed/google-shopping.xml", "destination": "/api/merchant-feed" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "functions": {

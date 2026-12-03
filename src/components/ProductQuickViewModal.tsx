@@ -4,6 +4,7 @@ import { useCart } from "../context/CartContext";
 import type { Product, ProductColor } from "../types/ecommerce";
 import { Sheet } from "./ui/Sheet";
 import { ProductReviews } from "./reviews/ProductReviews";
+import { useProductSeo } from "../seo/useProductSeo";
 
 const FALLBACK_COLOR: ProductColor = { name: "Padrão", hex: "#f2f0eb" };
 const MAX_QTY_FALLBACK = 99;
@@ -17,6 +18,8 @@ const FACTS = [
 /** Visualização rápida: galeria + escolha de cor, tamanho e quantidade. */
 export function ProductQuickViewModal() {
   const { quickViewProduct, setQuickViewProduct } = useCart();
+  // Título, descrição, dados estruturados e link próprio (?p=) da peça aberta.
+  useProductSeo(quickViewProduct);
   return (
     <Sheet
       open={quickViewProduct !== null}

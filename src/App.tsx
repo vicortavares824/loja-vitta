@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartProvider, useCart } from './context/CartContext';
 import { ProductQuickViewModal } from './components/ProductQuickViewModal';
+import { ProductDeepLink } from './seo/ProductDeepLink';
 import { CartDrawer } from './components/CartDrawer';
 import { SearchModal } from './components/SearchModal';
 import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
@@ -224,6 +225,7 @@ function AppContent() {
         <CartDrawer onNavigate={handleNavigate} />
         <SearchModal />
         <ProductQuickViewModal />
+        <ProductDeepLink />
       </div>
     </CartProvider>
   );
