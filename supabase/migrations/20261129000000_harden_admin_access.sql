@@ -105,18 +105,35 @@ DROP POLICY IF EXISTS "Admins can update profiles" ON public.profiles;
 CREATE POLICY "Admins can update profiles" ON public.profiles FOR UPDATE
   USING (public.is_admin()) WITH CHECK (public.is_admin());
 
-ALTER FUNCTION public.handle_new_user() SET search_path = public;
+-- Objetos opcionais: nem todo banco tem o inventário (20260928000000_tomato_inventory.sql)
+-- ou o trigger de perfil; cada um só é ajustado se existir.
+DO $$
+BEGIN
+  IF to_regprocedure('public.handle_new_user()') IS NOT NULL THEN
+    ALTER FUNCTION public.handle_new_user() SET search_path = public;
+  ELSE
+    RAISE NOTICE 'handle_new_user não existe neste banco: ignorada';
+  END IF;
 
--- Estoque
-DROP POLICY IF EXISTS "Admin All Inventory" ON public.inventory_items;
-CREATE POLICY "Admin All Inventory" ON public.inventory_items
-  FOR ALL TO authenticated
-  USING (public.is_admin()) WITH CHECK (public.is_admin());
+  -- Estoque
+  IF to_regclass('public.inventory_items') IS NOT NULL THEN
+    DROP POLICY IF EXISTS "Admin All Inventory" ON public.inventory_items;
+    CREATE POLICY "Admin All Inventory" ON public.inventory_items
+      FOR ALL TO authenticated
+      USING (public.is_admin()) WITH CHECK (public.is_admin());
+  ELSE
+    RAISE NOTICE 'inventory_items não existe neste banco: ignorada';
+  END IF;
 
-DROP POLICY IF EXISTS "Admin Stock Movements" ON public.stock_movements;
-CREATE POLICY "Admin Stock Movements" ON public.stock_movements
-  FOR ALL TO authenticated
-  USING (public.is_admin()) WITH CHECK (public.is_admin());
+  IF to_regclass('public.stock_movements') IS NOT NULL THEN
+    DROP POLICY IF EXISTS "Admin Stock Movements" ON public.stock_movements;
+    CREATE POLICY "Admin Stock Movements" ON public.stock_movements
+      FOR ALL TO authenticated
+      USING (public.is_admin()) WITH CHECK (public.is_admin());
+  ELSE
+    RAISE NOTICE 'stock_movements não existe neste banco: ignorada';
+  END IF;
+END $$;
 
 -- ---------------------------------------------------------------------
 -- 3. RPCs de estoque
